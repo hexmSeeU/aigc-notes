@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const expectedHomeSlugs = [
+  'dpo-1', 'dpo-2',
   'ddpo-1', 'ddpo-2', 'ddpo-3',
   'minimax-h3-fl2va',
   'score',

@@ -8,7 +8,7 @@
   "ShowToc": false,
   "date": "2026-12-22T19:00:00+08:00",
   "archiveOrder": 9,
-  "draft": true,
+  "draft": false,
   "prerequisite": "/collections/ddpo",
   "prerequisiteLabel": "前置：理解 DDPO"
 }

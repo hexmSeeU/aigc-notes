@@ -14,7 +14,7 @@
     "偏好优化",
     "PyTorch"
   ],
-  "draft": true,
+  "draft": false,
   "math": true,
   "collection": "dpo",
   "episode": 2
@@ -123,7 +123,7 @@ Reference 固定，数据也固定，因此 reference log probability 可以提�
 
 $$-\log\sigma(0)=\log 2\approx0.693.$$
 
-这并不表示梯度为零。虽然 log ratio 的值是零，policy log probability 的梯度与被固定的 reference 不同。
+这并不表示梯度为零。虽然 log ratio 的值是零，policy log probability 仍然对当前参数可微，而 reference 的 log probability 不参与梯度计算。
 
 一个简化的 PyTorch 训练步骤如下。这里的 sequence_log_prob 是需要实现的示意接口，返回按每个回答求和的序列 log probability；实际代码要额外处理 batch、padding、mask、EOS 与混合精度。
 

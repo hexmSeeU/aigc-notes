@@ -13,7 +13,7 @@
     "RLHF",
     "偏好优化"
   ],
-  "draft": true,
+  "draft": false,
   "math": true,
   "collection": "dpo",
   "episode": 1
@@ -41,7 +41,7 @@ $$\boxed{P(y_w\succ y_l\mid c)=\sigma(r(c,y_w)-r(c,y_l))}.$$
 
 其中 \(\sigma(a)=1/(1+\exp(-a))\) 是 Sigmoid。这里只是在建模人类会选择哪个结果的概率，而不是生成模型输出某个结果的概率。
 
-传统 RLHF 可以将奖励替换为可训练网络 \(r_\phi\)，对 Chosen / Rejected 样本对 做极大似然估计，即最小化二分类损失：
+传统 RLHF 可以将奖励替换为可训练网络 \(r_\phi\)，对 Chosen / Rejected 样本对做极大似然估计，即最小化二分类损失：
 
 $$\mathcal L_{\rm RM}=-\mathbb E_{\mathcal D}\left[\log\sigma\left(r_\phi(c,y_w)-r_\phi(c,y_l)\right)\right].$$
 
@@ -113,7 +113,7 @@ J(\pi)&=-\beta\sum_y\pi(y)\log\frac{\pi(y)}{Zq(y)}\\
 
 $$\boxed{\pi^*(y\mid c)=\frac{\pi_{\rm ref}(y\mid c)\exp(r(c,y)/\beta)}{Z(c)}}.$$
 
-这是非参数化策略空间中的解析解；实际神经网络未必能精确表示最优分布。还要求相关支持集与归一化条件成立。
+这是不限制策略参数化形式时的解析解；实际神经网络未必能精确表示最优分布。还要求相关支持集与归一化条件成立。
 
 最优 policy 就是 reference 乘以奖励的指数权重再归一化。沿用两个结果的例子：
 
@@ -132,7 +132,7 @@ $$\boxed{r(c,y)=\beta\log\frac{\pi^*(y\mid c)}{\pi_{\rm ref}(y\mid c)}+\beta\log
 
 在实际训练中，当前 \(\pi_\theta\) 尚不是未知真实奖励的最优 policy。为什么可以用它来替换解析解中的 \(\pi^*\)？
 
-关键是**重新参数化**。对任意具有适当正支持集的归一化 policy \(\pi_\theta\)，定义其隐式奖励
+关键是**重新参数化**。对任意与 reference 具有相同正概率支持集的归一化 policy \(\pi_\theta\)，定义其隐式奖励
 
 $$\hat r_\theta(c,y)=\beta\log\frac{\pi_\theta(y\mid c)}{\pi_{\rm ref}(y\mid c)}.$$
 

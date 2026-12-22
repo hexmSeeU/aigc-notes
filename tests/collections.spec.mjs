@@ -56,21 +56,21 @@ for(const width of [320,375,768,1440]){
     await page.setViewportSize({width,height:900});
     await page.goto(url(baseURL,'archives/'));
     const entries=page.locator('.archive-entry');
-    await expect(entries).toHaveCount(8);
-    await expect(entries.locator('h3')).toHaveText(['从 AE 到 VAE：让潜变量成为一个分布','ELBO：从似然下界到训练损失','理解 DDPM：原理与推导','DDIM：从边缘分布到跳步采样','扩散模型引导：CG 与 CFG','Score：噪声预测网络到底学到了什么','MiniMax H3 FL2VA：从首尾帧到音视频联合生成','DDPO：从扩散策略到在线强化学习']);
-    expect(await entries.locator('time').evaluateAll(xs=>xs.map(x=>x.getAttribute('datetime')))).toEqual(['2026-10-08','2026-10-08','2026-10-09','2026-10-09','2026-10-12','2026-10-21','2026-10-28','2026-12-22']);
-    expect(await entries.locator('.entry-link').evaluateAll(xs=>xs.map(x=>new URL(x.href).pathname.split('/').filter(Boolean).slice(-2).join('/')))).toEqual(['posts/ae-to-vae','collections/elbo','collections/ddpm','collections/ddim','collections/guidance','posts/score','posts/minimax-h3-fl2va','collections/ddpo']);
-    expect(await entries.evaluateAll(xs=>xs.map(x=>x.className))).toEqual(Array(8).fill('archive-entry'));
+    await expect(entries).toHaveCount(9);
+    await expect(entries.locator('h3')).toHaveText(['从 AE 到 VAE：让潜变量成为一个分布','ELBO：从似然下界到训练损失','理解 DDPM：原理与推导','DDIM：从边缘分布到跳步采样','扩散模型引导：CG 与 CFG','Score：噪声预测网络到底学到了什么','MiniMax H3 FL2VA：从首尾帧到音视频联合生成','DDPO：从扩散策略到在线强化学习','DPO：从相对偏好到直接策略优化']);
+    expect(await entries.locator('time').evaluateAll(xs=>xs.map(x=>x.getAttribute('datetime')))).toEqual(['2026-10-08','2026-10-08','2026-10-09','2026-10-09','2026-10-12','2026-10-21','2026-10-28','2026-12-22','2026-12-22']);
+    expect(await entries.locator('.entry-link').evaluateAll(xs=>xs.map(x=>new URL(x.href).pathname.split('/').filter(Boolean).slice(-2).join('/')))).toEqual(['posts/ae-to-vae','collections/elbo','collections/ddpm','collections/ddim','collections/guidance','posts/score','posts/minimax-h3-fl2va','collections/ddpo','collections/dpo']);
+    expect(await entries.evaluateAll(xs=>xs.map(x=>x.className))).toEqual(Array(9).fill('archive-entry'));
     const styles=await entries.locator('h3').evaluateAll(xs=>xs.map(x=>({font:getComputedStyle(x).fontFamily,size:getComputedStyle(x).fontSize,weight:getComputedStyle(x).fontWeight,color:getComputedStyle(x).color})));
     for(const style of styles)expect(style).toEqual(styles[0]);
     await expect(page.locator('.archive-collections,.archive-standalone,details')).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText('学习合集');
     await expect(page.locator('main')).not.toContainText('独立笔记');
     await expect(page.locator('main a[href$="/posts/ddpm-derivation/"]')).toHaveCount(0);
-    for(const [id,count] of [['ddpm',4],['elbo',3],['ddim',5],['ddpo',3]]){
+    for(const [id,count] of [['ddpm',4],['elbo',3],['ddim',5],['ddpo',3],['dpo',2]]){
       await page.locator(`.archive-entry a[href$="/collections/${id}/"]`).click();
       await expect(page).toHaveURL(url(baseURL,`collections/${id}/`));
-      await expect(page.locator('.collection-count time')).toHaveAttribute('datetime',id==='ddpo'?'2026-12-22':id==='elbo'?'2026-10-08':'2026-10-09');
+      await expect(page.locator('.collection-count time')).toHaveAttribute('datetime',(id==='ddpo'||id==='dpo')?'2026-12-22':id==='elbo'?'2026-10-08':'2026-10-09');
       if(id==='ddpm')await expect(page.locator('h1')).toHaveText('理解 DDPM：原理与推导');
       const links=page.locator('.collection-episodes .episode-card');
       expect(await links.evaluateAll(xs=>xs.map(x=>new URL(x.href).pathname.split('/').filter(Boolean).at(-1)))).toEqual(Array.from({length:count},(_,i)=>`${id}-${i+1}`));
@@ -106,18 +106,25 @@ test('direct proof anchors reach continuous content and remain usable after repe
   const toc=page.locator('.reading-toc details');await toc.evaluate(el=>el.open=true);
   await toc.locator(`a[href="#${id}"]`).click();await expect(heading).toBeVisible();
 });
-test('home and RSS expose twenty releases without duplicate legacy or collection entries',async({page,request,baseURL})=>{
+test('home and RSS expose twenty-two releases without duplicate legacy or collection entries',async({page,request,baseURL})=>{
   await page.goto(baseURL);
   await expect(page.locator('.home-collections')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('学习合集');
   await expect(page.locator('.post-entry')).toHaveCount(10);
-  await expect(page.locator('.post-entry h2').first()).toHaveText('DDPO（一）：从扩散模型到 Policy Gradient');
+  await expect(page.locator('.post-entry h2').first()).toHaveText('DPO（一）：从偏好模型到最优 Policy');
   const releaseLinks=await page.locator('.post-entry .entry-link').evaluateAll(xs=>xs.map(x=>x.href));
   await page.locator('.pagination .next').click();
   await expect(page).toHaveURL(url(baseURL,'page/2/'));
   await expect(page.locator('.post-entry')).toHaveCount(10);
   releaseLinks.push(...await page.locator('.post-entry .entry-link').evaluateAll(xs=>xs.map(x=>x.href)));
-  expect(new Set(releaseLinks).size).toBe(20);
+  await page.locator('.pagination .next').click();
+  await expect(page).toHaveURL(url(baseURL,'page/3/'));
+  await expect(page.locator('.post-entry')).toHaveCount(2);
+  releaseLinks.push(...await page.locator('.post-entry .entry-link').evaluateAll(xs=>xs.map(x=>x.href)));
+  expect(new Set(releaseLinks).size).toBe(22);
+  await expect(page.locator('.pagination .next')).toHaveCount(0);
+  await page.locator('.pagination .prev').click();
+  await expect(page).toHaveURL(url(baseURL,'page/2/'));
   await page.locator('.pagination .prev').click();
   await expect(page).toHaveURL(baseURL);
   await expect(page.locator('[data-home-cover]')).toBeVisible();
@@ -127,6 +134,8 @@ test('home and RSS expose twenty releases without duplicate legacy or collection
   expect(rss).toContain('/posts/minimax-h3-fl2va/');
   for(let i=1;i<=3;i++)expect(rss).toContain(`/posts/ddpo-${i}/`);
   expect(rss).not.toContain('/collections/ddpo/');
+  for(let i=1;i<=2;i++)expect(rss).toContain(`/posts/dpo-${i}/`);
+  expect(rss).not.toContain('/collections/dpo/');
   expect(rss).not.toContain('/posts/ddpm-derivation/');
   expect(rss).not.toContain('/collections/ddpm/');
   expect(rss).not.toContain('/collections/elbo/');
@@ -170,19 +179,20 @@ for(const [slug,id,title] of [
 }
 
 
-for (const width of [375,1440]) for (const episode of [1,2,3]) {
-  test(`DDPO episode ${episode} renders reviewed equations and final self-check at ${width}px`, async ({page,baseURL}) => {
+for (const width of [375,1440]) for (const [series,answers] of [['ddpo',[4,4,5]],['dpo',[4,5]]]) for (const [index,answerCount] of answers.entries()) {
+  const episode=index+1;
+  test(`${series.toUpperCase()} episode ${episode} renders reviewed equations and final self-check at ${width}px`, async ({page,baseURL}) => {
     await page.setViewportSize({width,height:900});
     const errors=[]; page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(url(baseURL,`posts/ddpo-${episode}/`));
+    await page.goto(url(baseURL,`posts/${series}-${episode}/`));
     const content=page.locator('.post-content');
-    const source=fs.readFileSync(`content/posts/ddpo-${episode}/index.md`,'utf8');
+    const source=fs.readFileSync(`content/posts/${series}-${episode}/index.md`,'utf8');
     const expected=[...source.matchAll(/\$\$([\s\S]*?)\$\$|\\\(([\s\S]*?)\\\)/g)].map(m=>(m[1]??m[2]).trim());
     await expect(content.locator('mjx-container')).toHaveCount(expected.length);
     expect(await page.evaluate(()=>[...MathJax.startup.document.math].map(x=>x.math.trim()))).toEqual(expected);
     await expect(content.locator('mjx-merror,[data-mjx-error]')).toHaveCount(0);
     await expect(content.locator('h2').last()).toContainText('小结与自检');
-    await expect(content.locator('p').filter({hasText:/^参考答案：/})).toHaveCount(episode===3?5:4);
+    await expect(content.locator('p').filter({hasText:/^参考答案：/})).toHaveCount(answerCount);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   });

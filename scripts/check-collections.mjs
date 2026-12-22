@@ -25,7 +25,7 @@ assert.ok(!rss.includes('/posts/ddpm-derivation/'));
 assert.ok(!rss.includes('/collections/'));
 console.log('Collection output checks passed');
 const archive=fs.readFileSync(path.join(dir,'archives','index.html'),'utf8');
-const expectedTitles=['从 AE 到 VAE：让潜变量成为一个分布','ELBO：从似然下界到训练损失','理解 DDPM：原理与推导','DDIM：从边缘分布到跳步采样','扩散模型引导：CG 与 CFG','Score：噪声预测网络到底学到了什么','MiniMax H3 FL2VA：从首尾帧到音视频联合生成','DDPO：从扩散策略到在线强化学习'];
+const expectedTitles=['从 AE 到 VAE：让潜变量成为一个分布','ELBO：从似然下界到训练损失','理解 DDPM：原理与推导','DDIM：从边缘分布到跳步采样','扩散模型引导：CG 与 CFG','Score：噪声预测网络到底学到了什么','MiniMax H3 FL2VA：从首尾帧到音视频联合生成','DDPO：从扩散策略到在线强化学习','DPO：从相对偏好到直接策略优化'];
 assert.equal((archive.match(/<article\b[^>]*\bclass=(?:"archive-entry"|'archive-entry'|archive-entry(?=[\s>]))/g)||[]).length,expectedTitles.length,'Every release has one uniformly styled archive row');
 let prior=-1;
 for(const title of expectedTitles){const position=archive.indexOf(title);assert.ok(position>prior,'Archive chronology: '+title);prior=position;}
@@ -70,6 +70,22 @@ for(let i=1;i<=3;i++){
  assert.ok(rss.includes(link),slug+' RSS');
 }
 console.log('DDPO output checks passed');
+const dpo=fs.readFileSync(path.join(dir,'collections/dpo/index.html'),'utf8');
+assert.ok(dpo.includes('共 2 篇'),'DPO contains two published episodes');
+assert.ok(dpo.includes('/collections/ddpo/'),'DPO links to DDPO prerequisite');
+assert.ok(archive.includes('/collections/dpo/'),'DPO archive opens its collection');
+let prevDPO=-1;
+for(let i=1;i<=2;i++){
+ const slug='dpo-'+i;
+ const link='/posts/'+slug+'/';
+ const html=fs.readFileSync(path.join(dir,'posts',slug,'index.html'),'utf8');
+ assert.ok(dpo.indexOf(link)>prevDPO,'DPO episode order '+slug);
+ prevDPO=dpo.indexOf(link);
+ assert.ok(html.includes('/collections/dpo/'),slug+' collection link');
+ assert.ok(!html.includes('raw HTML omitted'),slug+' rendered content');
+ assert.ok(rss.includes(link),slug+' RSS');
+}
+console.log('DPO output checks passed');
 
 
 // Aliases must stay redirects, never duplicate articles or index entries.
