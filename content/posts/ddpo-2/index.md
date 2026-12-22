@@ -13,7 +13,7 @@
     "Importance Sampling",
     "PPO"
   ],
-  "draft": true,
+  "draft": false,
   "math": true,
   "collection": "ddpo",
   "episode": 2

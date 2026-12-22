@@ -14,7 +14,7 @@
     "视频生成",
     "PyTorch"
   ],
-  "draft": true,
+  "draft": false,
   "math": true,
   "collection": "ddpo",
   "episode": 3
@@ -210,7 +210,7 @@ for outer in range(num_rollout_rounds):
 - **存储成本**：需要缓存多步高维 latent、条件与旧密度，以及自回归模型需要的历史信息。
 - **梯度方差与信用分配**：整条去噪轨迹共享最终奖励，难以区分哪个动作真正造成了改善。
 - **分布覆盖**：高质量候选如果在现有分布下极少出现，有限 rollout 无法凭空提供该轨迹的直接监督。参数共享和泛化意味着这不是一个简单的硬性质量上限。
-- **Few-step distillation**：如果已蒸馏模型使用确定性 ODE，普通高斯 transition density 在零方差处不适用。直接增加随机性又可能改变已经学好的生成分布，需要专门设计。这是后续 Flow-GRPO 等研究开始解决的问题之一。
+- **Few-step distillation**：如果已蒸馏模型使用确定性 ODE，普通高斯 transition density 在零方差处不适用。直接增加随机性又可能改变已经学好的生成分布，需要专门设计。后续 Flow-GRPO 等研究将确定性的流匹配采样转换为带随机性的 SDE 采样，但能否直接用于特定 few-step 蒸馏模型仍需验证。
 
 DDPO 的价值在于能够直接围绕不可微奖励优化生成结果，同时避免端到端保留完整去噪轨迹的计算图。而它能改善多少，既取决于 reward 是否有效，也取决于采样覆盖和优化稳定性。
 

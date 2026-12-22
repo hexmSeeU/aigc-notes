@@ -13,7 +13,7 @@
     "强化学习",
     "Policy Gradient"
   ],
-  "draft": true,
+  "draft": false,
   "math": true,
   "collection": "ddpo",
   "episode": 1
@@ -111,7 +111,7 @@ $$\boxed{\nabla_\theta J(\theta)=\mathbb E_{\tau\sim p_\theta}\left[R(x_0,c)\sum
 
 $$\mathcal L_{\rm SF}=-\frac{1}{GT}\sum_{i=1}^{G} R_i\sum_{t=1}^{T}\log p_\theta(x_{t-1}^{(i)}\mid x_t^{(i)},t,c).$$
 
-其中 \(G\) 是轨迹数，\(T\) 是去噪步数。除以 \(T\) 是等长轨迹下的梯度缩放，不改变优化方向。奖励、latent 和采样分布均作为固定记录。最小化这个损失得到的梯度方向，与最大化期望奖励所需要的估计方向相反。代理损失的数值不等于负的期望奖励：它们的联系在梯度上，并且依赖 on-policy 的采样点。
+其中 \(G\) 是轨迹数，\(T\) 是去噪步数。除以 \(T\) 是等长轨迹下的梯度缩放，不改变优化方向。奖励、latent 和采样分布均作为固定记录。这个损失的梯度与期望奖励的梯度估计方向相反，因此梯度下降相当于沿着期望奖励的梯度估计方向更新。代理损失的数值不等于负的期望奖励：它们的联系在梯度上，并且依赖 on-policy 的采样点。
 
 实际学习中常将奖励替换成 Advantage：
 

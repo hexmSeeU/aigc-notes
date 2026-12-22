@@ -25,7 +25,7 @@ assert.ok(!rss.includes('/posts/ddpm-derivation/'));
 assert.ok(!rss.includes('/collections/'));
 console.log('Collection output checks passed');
 const archive=fs.readFileSync(path.join(dir,'archives','index.html'),'utf8');
-const expectedTitles=['从 AE 到 VAE：让潜变量成为一个分布','ELBO：从似然下界到训练损失','理解 DDPM：原理与推导','DDIM：从边缘分布到跳步采样','扩散模型引导：CG 与 CFG','Score：噪声预测网络到底学到了什么','MiniMax H3 FL2VA：从首尾帧到音视频联合生成'];
+const expectedTitles=['从 AE 到 VAE：让潜变量成为一个分布','ELBO：从似然下界到训练损失','理解 DDPM：原理与推导','DDIM：从边缘分布到跳步采样','扩散模型引导：CG 与 CFG','Score：噪声预测网络到底学到了什么','MiniMax H3 FL2VA：从首尾帧到音视频联合生成','DDPO：从扩散策略到在线强化学习'];
 assert.equal((archive.match(/<article\b[^>]*\bclass=(?:"archive-entry"|'archive-entry'|archive-entry(?=[\s>]))/g)||[]).length,expectedTitles.length,'Every release has one uniformly styled archive row');
 let prior=-1;
 for(const title of expectedTitles){const position=archive.indexOf(title);assert.ok(position>prior,'Archive chronology: '+title);prior=position;}
@@ -54,6 +54,22 @@ assert.ok(rss.includes('/posts/classifier-free-guidance/'),'CFG appears in RSS')
 assert.ok(cg.includes('/posts/classifier-free-guidance/'),'CG links to its next episode');
 assert.ok(cfg.includes('/posts/classifier-guidance/'),'CFG links to its previous episode');
 console.log('Guidance output checks passed');
+const ddpo=fs.readFileSync(path.join(dir,'collections/ddpo/index.html'),'utf8');
+assert.ok(ddpo.includes('共 3 篇'),'DDPO contains three published episodes');
+assert.ok(ddpo.includes('/collections/ddpm/'),'DDPO links to its prerequisite');
+assert.ok(archive.includes('/collections/ddpo/'),'DDPO archive opens its collection');
+let prevDDPO=-1;
+for(let i=1;i<=3;i++){
+ const slug='ddpo-'+i;
+ const link='/posts/'+slug+'/';
+ const html=fs.readFileSync(path.join(dir,'posts',slug,'index.html'),'utf8');
+ assert.ok(ddpo.indexOf(link)>prevDDPO,'DDPO episode order '+slug);
+ prevDDPO=ddpo.indexOf(link);
+ assert.ok(html.includes('/collections/ddpo/'),slug+' collection link');
+ assert.ok(!html.includes('raw HTML omitted'),slug+' rendered content');
+ assert.ok(rss.includes(link),slug+' RSS');
+}
+console.log('DDPO output checks passed');
 
 
 // Aliases must stay redirects, never duplicate articles or index entries.

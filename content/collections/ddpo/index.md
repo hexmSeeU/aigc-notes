@@ -8,5 +8,7 @@
   "ShowToc": false,
   "date": "2026-12-22T16:00:00+08:00",
   "archiveOrder": 8,
-  "draft": true
+  "draft": false,
+  "prerequisite": "/collections/ddpm",
+  "prerequisiteLabel": "前置：理解 DDPM"
 }
