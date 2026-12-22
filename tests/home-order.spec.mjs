@@ -18,14 +18,18 @@ for (const width of [375, 1440]) {
       if (!await next.count()) break;
       await next.click();
     }
-    expect(visited.size).toBe(2);
+    expect(visited.size).toBe(3);
     expect(releases).toEqual(expected);
     expect(new Set(releases).size).toBe(expected.length);
+    await page.locator('.pagination .prev').click();
+    await expect(page).toHaveURL(new URL('page/2/', baseURL).href);
     await page.locator('.pagination .prev').click();
     await expect(page).toHaveURL(baseURL);
     await expect(page.locator('[data-home-cover]')).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL(new URL('page/2/', baseURL).href);
+    await page.goBack();
+    await expect(page).toHaveURL(new URL('page/3/', baseURL).href);
     await expect(page.locator('.post-entry h2').filter({hasText:'ELBO（三）'})).toHaveCount(1);
   });
 }
